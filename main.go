@@ -1,12 +1,12 @@
 // package pokedex
 package main
 
-import (
-	"fmt"
-)
+// import (
+// 	"fmt"
+// )
 
 /* go build -> ./pokedexcli*/
 func main() {
-	fmt.Println("Main")
+	// fmt.Println("Main")
 	startRepl()
 }

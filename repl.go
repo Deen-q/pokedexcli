@@ -24,7 +24,7 @@ func startRepl() {
 		if scanner.Scan() {
 			userText := scanner.Text()
 			// strings are iterable right?
-			fmt.Printf("Your command was: %s", cleanInput(userText)[0])
+			fmt.Printf("Your command was: %s\n", cleanInput(userText)[0])
 		} else {
 			scanner.Err()
 		}
