@@ -12,7 +12,7 @@ func cleanInput(text string) []string {
 	text = strings.ToLower(strings.TrimSpace(text))
 	// mySlice = append(mySlice, strings.Fields(text))
 	mySlice := strings.Fields(text)
-	fmt.Println(mySlice)
+	// fmt.Println(mySlice) // this piece of shit line was failing the lesson
 	return mySlice
 }
 
