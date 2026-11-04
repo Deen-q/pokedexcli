@@ -1,7 +1,9 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"os"
 	"strings"
 )
 
@@ -12,4 +14,19 @@ func cleanInput(text string) []string {
 	mySlice := strings.Fields(text)
 	fmt.Println(mySlice)
 	return mySlice
+}
+
+func startRepl() {
+	scanner := bufio.NewScanner(os.Stdin)
+	// scanner.Scan -> block+wait until user input
+	for {
+		fmt.Print("Pokedex > ")
+		if scanner.Scan() {
+			userText := scanner.Text()
+			// strings are iterable right?
+			fmt.Printf("Your command was: %s", cleanInput(userText)[0])
+		} else {
+			scanner.Err()
+		}
+	}
 }
