@@ -41,16 +41,28 @@ func startRepl() {
 			// fmt.Printf("Your command was: %s\n", cleanInput(userText)[0])
 
 			// i := supportedCommands["exit"].name
-			firstCleanedWord := cleanInput(userText)[0]
-			i := supportedCommands[firstCleanedWord]
-			if i.name == firstCleanedWord {
-				// commandExit()
-				i.callback()
+			// i := supportedCommands[firstCleanedWord]
+			// if i.name == firstCleanedWord {
+
+			// firstCleanedWord := cleanInput(userText)[0]
+			var firstCleanedWord string
+			if len(userText) == 0 {
+				fmt.Print("no input detected\n")
 			} else {
-				fmt.Print("Unknown command")
+				firstCleanedWord = cleanInput(userText)[0]
+			}
+			command, found := supportedCommands[firstCleanedWord]
+			if found {
+				// 	// commandExit()
+				// 	i.callback()
+				command.callback()
+			} else {
+				fmt.Print("Unknown command\n")
 			}
 		} else {
 			scanner.Err()
 		}
 	}
 }
+
+// go run . | tee repl.log
