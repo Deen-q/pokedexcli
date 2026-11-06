@@ -10,57 +10,45 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
-}
-
-var supportedCommands = map[string]cliCommand{
-	"exit": {
-		name:        "exit",
-		description: "Exit the Pokedex",
-		callback:    commandExit,
-	},
-	"help": {
-		name:        "help",
-		description: "Displays a help message",
-		callback:    commandHelp,
-	},
+	callback    func(*config) error
 }
 
 func cleanInput(text string) []string {
-	// mySlice := []string{}
 	text = strings.ToLower(strings.TrimSpace(text))
-	// mySlice = append(mySlice, strings.Fields(text))
 	mySlice := strings.Fields(text)
-	// fmt.Println(mySlice) // this piece of shit line was failing the lesson
 	return mySlice
 }
 
-func startRepl() {
+type config struct {
+	// cache related: REPL + it's commands
+	// cache: supportedCommands // didnt have a clue what they wanted
+	commands map[string]cliCommand // pretty weird to me considering this is already defined above
+}
+
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	// scanner.Scan -> block+wait until user input
 	for {
 		fmt.Print("Pokedex > ")
 		if scanner.Scan() {
 			userText := scanner.Text()
-			// strings are iterable right?
-			// fmt.Printf("Your command was: %s\n", cleanInput(userText)[0])
 
-			// i := supportedCommands["exit"].name
-			// i := supportedCommands[firstCleanedWord]
-			// if i.name == firstCleanedWord {
-
-			// firstCleanedWord := cleanInput(userText)[0]
 			var firstCleanedWord string
 			if len(userText) == 0 {
 				fmt.Print("no input detected\n")
 			} else {
 				firstCleanedWord = cleanInput(userText)[0]
 			}
-			command, found := supportedCommands[firstCleanedWord]
+
+			// command, found := supportedCommands[firstCleanedWord]
+			command, found := cfg.commands[firstCleanedWord]
 			if found {
-				// 	// commandExit()
-				// 	i.callback()
-				command.callback()
+				// doesnt apply here: "if found AND no error, do the thing"
+				err := command.callback(cfg) // !!! runs regardless of being assigned or not!
+				// an err is the result of the callback. precon check is thus irrelevant
+				if err != nil {
+					fmt.Println(err)
+				}
 			} else {
 				fmt.Print("Unknown command\n")
 			}

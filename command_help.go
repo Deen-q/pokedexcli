@@ -1,11 +1,10 @@
 package main
 
 import (
-	"errors"
 	"fmt"
 )
 
-func commandHelp() error {
+func commandHelp(cfg *config) error {
 	// eventually make this iterate over the command registry
 	// -> always be up-to-date with available commands
 	displayMsg := `
@@ -16,5 +15,5 @@ func commandHelp() error {
 	exit: Exit the Pokedex
 	`
 	fmt.Print(displayMsg + "\n")
-	return errors.New("Success: commandHelp")
+	return nil
 }
