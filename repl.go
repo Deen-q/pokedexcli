@@ -22,7 +22,10 @@ func cleanInput(text string) []string {
 type config struct {
 	// cache related: REPL + it's commands
 	// cache: supportedCommands // didnt have a clue what they wanted
-	commands map[string]cliCommand // pretty weird to me considering this is already defined above
+	commands map[string]cliCommand // pretty weird to me considering this will have to be defined again in cfg
+	// at first I was confused: I cant add more fields in main.go, because it breaches the config shape
+	nextLocationsURL *string
+	prevLocationsURL *string
 }
 
 func startRepl(cfg *config) {
@@ -41,7 +44,7 @@ func startRepl(cfg *config) {
 			}
 
 			// command, found := supportedCommands[firstCleanedWord]
-			command, found := cfg.commands[firstCleanedWord]
+			command, found := cfg.commands[firstCleanedWord] // e.g., "exit"
 			if found {
 				// doesnt apply here: "if found AND no error, do the thing"
 				err := command.callback(cfg) // !!! runs regardless of being assigned or not!
