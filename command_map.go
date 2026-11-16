@@ -20,27 +20,21 @@ type LocationAreas struct {
 }
 
 func commandMap(cfg *config) error {
-	// cfg *config is referencing THE EXACT SAME instance, which can be mutated
-	// and available for the next call
+	// cfg *config is referencing THE EXACT SAME instance, which can be mutated and available for the next call
 	locations := LocationAreas{}
 
 	var url string
 	if cfg.nextLocationsURL == nil { // program start = never been set = nil
 		url = "https://pokeapi.co/api/v2/location-area/"
 	} else {
-		// url = *locations.Next // not this one, we need it from state
 		url = *cfg.nextLocationsURL
 	}
 
-	// resp, err := http.Get("https://pokeapi.co/api/v2/location-area/")
 	resp, err := http.Get(url)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
-	// fmt.Println(resp)
-	// unsure when res, err is used vs just err
-	// unsure how to go from *http.Response to []byte
 	// err = json.Unmarshal(resp, &locations)
 
 	/// resp isnt the data, but a stream, readable via resp.Body
@@ -50,7 +44,7 @@ func commandMap(cfg *config) error {
 	}
 
 	json.Unmarshal(body, &locations)
-	for _, loc := range locations.Results { // the '-' has an error for some reason?
+	for _, loc := range locations.Results {
 		fmt.Println(loc.Name)
 	}
 	// after successful fetch:

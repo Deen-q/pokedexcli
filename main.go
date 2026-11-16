@@ -28,13 +28,11 @@ func main() {
 				name:        "map",
 				description: "Displays Pokemon locations",
 				callback:    commandMap,
-				// I thought new entries to config struct would break the above command objects?
 			},
 			"mapb": {
 				name:        "mapb",
 				description: "Paginates backwards for Pokemon locations",
 				callback:    commandMapb,
-				// I thought new entries to config struct would break the above command objects?
 			},
 		},
 		// mutations for next/prevLocationsURL appear here I guess

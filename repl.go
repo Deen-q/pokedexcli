@@ -21,9 +21,9 @@ func cleanInput(text string) []string {
 
 type config struct {
 	// cache related: REPL + it's commands
-	// cache: supportedCommands // didnt have a clue what they wanted
 	commands map[string]cliCommand // pretty weird to me considering this will have to be defined again in cfg
 	// at first I was confused: I cant add more fields in main.go, because it breaches the config shape
+	// not required to initialize nextLocationsURL or prevLocationsURL — Go automatically sets them to nil (in this case, at the end of cfg in main.go)
 	nextLocationsURL *string
 	prevLocationsURL *string
 }
