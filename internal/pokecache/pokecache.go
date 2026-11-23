@@ -1,42 +1,73 @@
 package pokecache
 
+import (
+	"sync"
+	"time"
+)
+
 // import using `import "pokedexcli/internal/pokecache"` I think
 
 // blueprint = doesnt build anything -> define/build it elsewhere
+type CacheEntry struct {
+	createdAt time.Time
+	val       []byte
+}
+
 type Cache struct {
-	cache map[string][]byte
+	// cache map[string][]byte
+	cache map[string]CacheEntry
+	mu    *sync.Mutex
 }
 
 // proving it works with tests only, not touching the previous logic at all. for now
-func NewCache() *Cache {
-	// ch := Cache{}
-	// ch := make(map[string][]byte)
-	// THANK YOU SYNTAX: the only way to make an instance AND satisfy the return type...
-	// a maps default is the exception i.e., "no cabinet/hash map"
+func NewCache(interval time.Duration) *Cache {
 	ch := Cache{
-		cache: make(map[string][]byte), // repeating the type is NORMAL
+		// cache: make(map[string][]byte),
+		cache: make(map[string]CacheEntry),
+		mu:    &sync.Mutex{},
 	}
+	// go reapLoop(interval)
+	go ch.reapLoop(interval) // Cache's methods
 	return &ch
 }
 
-// working with bytes would mean I would need to make a new GET request to API, and NOT io.ReadAll the data?
-// also unsure how OR if I'm supposed to grab the existing cfg map in main.go. but we're in a different package??
-
 func (c *Cache) Add(key string, val []byte) {
 	// "adding existing key replaces its value"
-	c.cache[key] = val
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	// c.cache[key] = val
+	c.cache[key] = CacheEntry{time.Now(), val}
 }
 
 func (c *Cache) Get(key string) ([]byte, bool) {
 	// "return stored bytes and true when key exists"
 	// "or nil and false when it doesnt"
-
-	// WHERE/HOW AM I ACCESSING THE THIS NEW CACHE?????????????????
-	// cache, ok := c[key]
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	cache, ok := c.cache[key]
 	if !ok {
 		return nil, false
 	} else {
-		return cache, true
+		// return cache, true
+		return cache.val, true
+	}
+}
+
+// need it for "reaping entries" too
+// c.mu.Lock()
+// defer c.mu.Unlock()
+func (c *Cache) reapLoop(interval time.Duration) {
+	ticker := time.NewTicker(interval)
+	for range ticker.C {
+		c.mu.Lock()
+		// defer c.mu.Unlock()
+		for i, v := range c.cache {
+			// if v.createdAt > time.Now().Add(-interval) {
+			// see CH2 L4 for more
+			if v.createdAt.Before(time.Now().Add(-interval)) {
+				delete(c.cache, i)
+			}
+		}
+		c.mu.Unlock()
 	}
 }
