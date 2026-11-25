@@ -14,34 +14,34 @@ import (
 // add a value, get it back, and check it matches
 func TestAddRetrieveMatch(t *testing.T) {
 	// interval := time.Duration.Seconds(5) // another very fun GOTCHA
-	// interpreted as: *drooling* "5? after inspection, 5 means 5 nanoseconds" *more drooling*
 	// time.Duration.Seconds == "unbound method expression", valid but not best practice
 
 	interval := 5 * time.Second
 	// c := NewCache(interval)
 	c := NewCache(time.Duration(interval))
 
-	key1Value := []byte{0x48, 0x65, 0x6C, 0x6C, 0x6F}          // "Hello" in ASCII
-	newKey1Value := []byte{0x48, 0x65, 0x6C, 0x6C, 0x6F, 0x21} // "Hello!" in ASCII
+	value1 := []byte{0x48, 0x65, 0x6C, 0x6C, 0x6F}          // "Hello" in ASCII
+	newValue1 := []byte{0x48, 0x65, 0x6C, 0x6C, 0x6F, 0x21} // "Hello!" in ASCII
+	// use []byte("Hello") in future
 
-	c.Add("key1", key1Value)
-	value1, ok1 := c.Get("key1")
+	c.Add("key1", value1)
+	v1, ok1 := c.Get("key1")
 	if !ok1 {
 		t.Fatalf("failed to add 'Hello' to key 'key1'")
 	}
 	// if value != []byte{0x48, 0x65, 0x6C, 0x6C, 0x6F} { // `==` doesnt work on slices
-	if string(value1) != string(key1Value) {
-		t.Errorf("expected 'Hello', got: %s", string(value1))
+	if string(v1) != string(value1) {
+		t.Errorf("expected 'Hello', got: %s", string(v1))
 	}
 
 	// add the same key twice and check that the second value wins
-	c.Add("key1", newKey1Value)
-	value2, ok2 := c.Get("key1")
+	c.Add("key1", newValue1)
+	v2, ok2 := c.Get("key1")
 	if !ok2 {
 		t.Fatalf("failed to add 'Hello!' to key 'key1'")
 	}
-	if string(value2) != string(newKey1Value) {
-		t.Errorf("expected 'Hello!', got: %s", string(value2))
+	if string(v2) != string(newValue1) {
+		t.Errorf("expected 'Hello!', got: %s", string(v2))
 	}
 }
 

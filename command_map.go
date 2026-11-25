@@ -9,9 +9,8 @@ import (
 )
 
 type LocationAreas struct {
-	Count int     `json:"count"`
-	Next  *string `json:"next"`
-	// Previous any    `json:"previous"`
+	Count    int     `json:"count"`
+	Next     *string `json:"next"`
 	Previous *string `json:"previous"`
 	Results  []struct {
 		Name string `json:"name"`
@@ -23,20 +22,18 @@ func commandMap(cfg *config) error {
 	// cfg *config is referencing THE EXACT SAME instance, which can be mutated and available for the next call
 	locations := LocationAreas{} // manual store for next/prev
 
-	//call network, read bytes, save via cache.Add(url, bytes), unmarshal, return
+	//call network, read bytes, save via cache.Add(url, bytes), unmarshal, loop print
 	url := "https://pokeapi.co/api/v2/location-area/"
 	if cfg.nextLocationsURL != nil { // program start = never been set = nil
 		url = *cfg.nextLocationsURL
 	}
 
-	v, hit := cfg.pokeClient.Get(url) // client has the cache
 	// v == val == []bytes
+	v, hit := cfg.pokeClient.Get(url) // client has the cache
 	if hit {
 		fmt.Println("fetching from cache...")
-		// unmarshal cached bytes into struct
-		// json.Unmarshal(v, &locations)
-		/// decoding into a pointer &locations, dont return decoded data, only an error/nil value
-		/// fn sig: func Unmarshal(data []byte, v any) error
+		// decoding into a pointer &locations, doesnt return decoded data, only an error/nil value; does write directly into &locations memory address, and returns nil to show success
+		// fn sig: func Unmarshal(data []byte, v any) error
 		if err := json.Unmarshal(v, &locations); err != nil {
 			return err
 		}
@@ -48,16 +45,16 @@ func commandMap(cfg *config) error {
 			return err
 		}
 		defer resp.Body.Close()
-		// err = json.Unmarshal(resp, &locations)
 
-		/// resp isnt the data, but a stream, readable via resp.Body
+		// resp isnt the data, but a stream, readable via resp.Body
+		// resp is *http.Response pointer, a struct containing several other things including .Body
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			return err
 		}
 
 		cfg.pokeClient.Add(url, body)
-		// so if resp.Body is a []bytes, resp is a slice of headers, body etc?
+		// resp.Body is kinda []bytes; specifically a io.ReadCloser stream
 
 		json.Unmarshal(body, &locations)
 	}
