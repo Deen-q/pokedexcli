@@ -1,5 +1,10 @@
 package main
 
+import (
+	"pokedexcli/internal/pokecache"
+	"time"
+)
+
 /* `go build` then -> `./pokedexcli` */
 // or just `go run`
 func main() {
@@ -10,6 +15,7 @@ func main() {
 		The same instance is passed into every command call (every loop iteration
 		of startRepl) - because startRepl holds cfg *config!
 	*/
+	interval := time.Second * 60 * 5
 	cfg := config{
 		commands: map[string]cliCommand{
 			"exit": {
@@ -35,7 +41,28 @@ func main() {
 				callback:    commandMapb,
 			},
 		},
-		// mutations for next/prevLocationsURL appear here I guess
+		pokeClient: pokecache.NewCache(interval),
+		// mutations for next/prevLocationsURL appear here
 	}
 	startRepl(&cfg)
 }
+
+/*
+interval := time.Second * 60 * 5
+	ch := pokecache.NewCache(interval)
+
+	// check cache before making request
+	// v, ok := ch.Get(locations.Results)
+	for key := range locations.Results {
+		v, ok := ch.Get(string(key))
+		if !ok {
+			// miss? copy and paste http code here?
+			errors.New("no hit: cache does not contain key")
+		}
+		if ok {
+			// hit. unmarshall WHERE?
+			json.Unmarshal(v, &locations)
+		}
+	}
+
+*/

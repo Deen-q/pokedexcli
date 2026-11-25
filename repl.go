@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"pokedexcli/internal/pokecache"
 	"strings"
 )
 
@@ -26,6 +27,7 @@ type config struct {
 	// not required to initialize nextLocationsURL or prevLocationsURL — Go automatically sets them to nil (in this case, at the end of cfg in main.go)
 	nextLocationsURL *string
 	prevLocationsURL *string
+	pokeClient       *pokecache.Cache
 }
 
 func startRepl(cfg *config) {
@@ -47,6 +49,8 @@ func startRepl(cfg *config) {
 			command, found := cfg.commands[firstCleanedWord] // e.g., "exit"
 			if found {
 				// doesnt apply here: "if found AND no error, do the thing"
+
+				// cant remember the point of passing in cfg?
 				err := command.callback(cfg) // !!! runs regardless of being assigned or not!
 				// an err is the result of the callback. precon check is thus irrelevant
 				if err != nil {
