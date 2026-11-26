@@ -18,7 +18,7 @@ type LocationAreas struct {
 	} `json:"results"`
 }
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, param []string) error {
 	// cfg *config is referencing THE EXACT SAME instance, which can be mutated and available for the next call
 	locations := LocationAreas{} // manual store for next/prev
 
@@ -70,7 +70,7 @@ func commandMap(cfg *config) error {
 
 // "Commands in our REPL are just callback functions with no arguments, but that return an error"
 
-func commandMapb(cfg *config) error {
+func commandMapb(cfg *config, param []string) error {
 	locations := LocationAreas{}
 
 	url := ""

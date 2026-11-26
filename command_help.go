@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-func commandHelp(cfg *config) error {
+func commandHelp(cfg *config, param []string) error {
 	// eventually make this iterate over the command registry
 	// -> always be up-to-date with available commands
 	displayMsg := `

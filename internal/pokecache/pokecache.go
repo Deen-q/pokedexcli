@@ -63,8 +63,7 @@ func (c *Cache) reapLoop(interval time.Duration) {
 		// defer c.mu.Unlock()
 		for i, v := range c.cache {
 			// if v.createdAt > time.Now().Add(-interval) {
-			// see CH2 L4 for more
-			if v.createdAt.Before(time.Now().Add(-interval)) {
+			if v.createdAt.Before(time.Now().Add(-interval)) { // see CH2 L4 for more
 				delete(c.cache, i)
 			}
 		}

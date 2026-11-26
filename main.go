@@ -40,6 +40,11 @@ func main() {
 				description: "Paginates backwards for Pokemon locations",
 				callback:    commandMapb,
 			},
+			"explore": {
+				name:        "explore",
+				description: "Lists all Pokemon in a stated location",
+				callback:    commandExplore,
+			},
 		},
 		pokeClient: pokecache.NewCache(interval),
 		// mutations for next/prevLocationsURL appear here

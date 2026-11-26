@@ -11,13 +11,13 @@ import (
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, []string) error
 }
 
 func cleanInput(text string) []string {
-	text = strings.ToLower(strings.TrimSpace(text))
-	mySlice := strings.Fields(text)
-	return mySlice
+	output := strings.ToLower(text)
+	// .Fields splits the string on any whitespace and ignores leading/trailing spaces
+	return strings.Fields(output)
 }
 
 type config struct {
@@ -39,19 +39,21 @@ func startRepl(cfg *config) {
 			userText := scanner.Text()
 
 			var firstCleanedWord string
+			var paramsSlice []string
 			if len(userText) == 0 {
 				fmt.Print("no input detected\n")
 			} else {
 				firstCleanedWord = cleanInput(userText)[0]
+				paramsSlice = cleanInput(userText)[1:]
 			}
 
 			// command, found := supportedCommands[firstCleanedWord]
 			command, found := cfg.commands[firstCleanedWord] // e.g., "exit"
+			// paramsSlice := make([]string, 0) // still unsure when to use either
+			// paramsSlice := []string{}
 			if found {
 				// doesnt apply here: "if found AND no error, do the thing"
-
-				// cant remember the point of passing in cfg?
-				err := command.callback(cfg) // !!! runs regardless of being assigned or not!
+				err := command.callback(cfg, paramsSlice) // !!! runs regardless of being assigned or not!
 				// an err is the result of the callback. precon check is thus irrelevant
 				if err != nil {
 					fmt.Println(err)
