@@ -22,47 +22,54 @@ type LocationArea struct {
 // can see the desire for separating the client code out now
 
 // pass name of location, e.g., `explore pastoria-city-area`, from the list
-func commandExplore(cfg *config, param []string) error {
+func commandExplore(cfg *config, params []string) error {
 	// i.e., pass startRepl 2 args, cfg + new one, but only use the new one here? // old
 
 	// KEY QUESTION: how much of the previous call in map/mapb are we using, if any?
-	if len(param) < 1 {
+	if len(params) < 1 {
 		return errors.New("params are empty")
 	}
 
-	baseUrl := "https://pokeapi.co/api/v2/location-area/"
+	url := "https://pokeapi.co/api/v2/location-area/" + params[0] // param -> [1:] of the input. Say, `pastoria-city-area`
 
-	// v, hit := cfg.pokeClient.Get(*cfg.currentURL) // old
-	v, hit := cfg.pokeClient.Get(baseUrl + param[0]) // OLD: need to handle if explore is used before map
+	// get the bytes - from `v` or `body`:
+	v, hit := cfg.pokeClient.Get(url) // `data` is a better name than `v`, because it has a long lifetime
 	location := LocationArea{}
 	if !hit {
 		fmt.Println("fetching from network...")
-		resp, err := http.Get(baseUrl + param[0]) // param -> [1:] of the input. Say, `pastoria-city-area`
+		resp, err := http.Get(url)
 		if err != nil {
-			return err
+			return err // if it failed, it never made a network request -> dont need defer yet
 		}
+		// close connection when done:
+		defer resp.Body.Close() // perfect spot, right after error check
 
 		if resp.StatusCode != 200 {
-			return errors.New("Invalid location")
+			return errors.New("invalid location")
 		}
-		defer resp.Body.Close()
+		// defer resp.Body.Close() // OLD: close would never reach if error is != 200, BECAUSE of the return(s)!
 
+		// body: JSON bytes from the API, as a local variable
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
 			return err
 		}
-		// dont need to interact with the cache I think // old
 
-		json.Unmarshal(body, &location)
+		cfg.pokeClient.Add(url, body)
+
+		// bytes into struct:
+		if err := json.Unmarshal(body, &location); err != nil {
+			return err
+		}
 	}
-	if hit {
+	if hit { // optional: reassign v to body (`v, err = io.ReadAll(resp.Body)`), then only 1 .Unmarshal is needed
 		fmt.Println("fetching from cache...")
 		if err := json.Unmarshal(v, &location); err != nil {
 			return err
 		}
 	}
 
-	fmt.Printf("Exploring %s...\n", param[0])
+	fmt.Printf("Exploring %s...\n", params[0])
 
 	for _, encounters := range location.PokemonEncounters {
 		// fmt.Println(encounters.Pokemon.Name)
@@ -72,12 +79,6 @@ func commandExplore(cfg *config, param []string) error {
 	return nil
 }
 
-// https://pokeapi.co/api/v2/location-area/3 -> {"name": "pastoria-city-area"}
-// "pokemon_encounters" is right next to name:
-// pokemon_encounters: [ {pokemon: {name: tentacruel, url: xyz} }, {pokemon: {name: etc etc}} ]
-
-// see line 150 of pastoria-city-area.json for more
-
 /*
 Initial confusion points:
 - first stuck with how the url here and the url in command_map.go are different shapes (ending in query string vs `pastoria-city-area`)
@@ -85,4 +86,11 @@ Initial confusion points:
 - initial map -> 20 locations. loop over these, find a match...
 |-> because I thought I needed to rely on a previous call, so I invented `currentURL` on the config struct
 |-> instead, I just needed to rely solely on user input! Which I found myself via `locationToSearch := param[0]`
+*/
+
+/*
+Note(s):
+- technically, `params` is correct, but `args` is preferred because:
+|-> CONVENTION: Go's built-in os.Args holds command-line words, and my REPL is a small command line. Readers expect args
+|-> CONTENTS DESCRIPTION: `args` tells you what's inside (user-supplied values). Naming it `params` mostly tells you where it's declared, and every input in a signature is a parameter, cfg included
 */
