@@ -1,7 +1,7 @@
 package main
 
 import (
-	// "encoding/json"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -9,10 +9,11 @@ import (
 	"net/http"
 )
 
-// type Pokemon struct {
-// 	ID   int    `json:"id"`
-// 	Name string `json:"name"`
-// }
+type Pokemon struct {
+	ID      int    `json:"id"`
+	Name    string `json:"name"`
+	BaseExp int    `json:"base_experience"`
+}
 
 func commandCatch(cfg *config, params []string) error {
 	if len(params) < 1 {
@@ -39,26 +40,38 @@ func commandCatch(cfg *config, params []string) error {
 			return err
 		}
 
-		cfg.pokeClient.Add(url, data) // this is wrong, assuming I make a Pokedex?
+		cfg.pokeClient.Add(url, data) // OLD: this is wrong, assuming I make a Pokedex?
+		// silly! the client/cache is purely for avoiding repeat HTTP calls, irrelevant to a pokedex store!
 	}
-	/* dont need to unmarshal into a struct if it's never being read? */
-	// pokemon := Pokemon{}
-	// err := json.Unmarshal(data, &pokemon)
-	// if err != nil {
-	// 	return err
-	// }
+
+	pokemon := Pokemon{}
+	err := json.Unmarshal(data, &pokemon)
+	if err != nil {
+		return err
+	}
 
 	fmt.Printf("Throwing a Pokeball at %s...\n", params[0])
-	// will need: map[string]Pokemon for caught pokemon, however the task doesnt include checking pokedex...
 
-	probability := rand.Intn(100) + 1
-	if probability < 51 {
+	// fmt.Printf("Catch probability: %x\n", (1-(40/pokemon.BaseExp))*100)
+	catchChance := 41.0 / float64(pokemon.BaseExp) * 100
+	fmt.Printf("Catch probability: %.1f%%\n", catchChance)
+
+	if pokemon.BaseExp <= 0 { // then coinflip?
+		if rand.Intn(100)+1 < 51 {
+			fmt.Printf("%s escaped!\n", params[0])
+		} else {
+			fmt.Printf("%s was caught!\n", params[0])
+			cfg.pokedex[pokemon.Name] = pokemon
+		}
+	}
+	// probability := rand.Intn(100) + 1
+	// if probability < 51 {
+	if rand.Intn(pokemon.BaseExp) > 40 { // pikachu base_experience = 112, mewtwo = 306
 		fmt.Printf("%s escaped!\n", params[0])
 	} else {
 		fmt.Printf("%s was caught!\n", params[0])
+		cfg.pokedex[pokemon.Name] = pokemon
 	}
 
 	return nil
 }
-
-// ask when cant I use this syntax `err := json.Unmarshal(v, &location); err != nil`

@@ -52,6 +52,7 @@ func main() {
 			},
 		},
 		pokeClient: pokecache.NewCache(interval),
+		pokedex:    make(map[string]Pokemon), // must be defined to avoid a panic #mapsInGo
 		// mutations for next/prevLocationsURL appear here
 	}
 	startRepl(&cfg)
