@@ -45,6 +45,11 @@ func main() {
 				description: "Lists all Pokemon in a stated location",
 				callback:    commandExplore,
 			},
+			"catch": {
+				name:        "catch",
+				description: "Attempts to catch a Pokemon",
+				callback:    commandCatch,
+			},
 		},
 		pokeClient: pokecache.NewCache(interval),
 		// mutations for next/prevLocationsURL appear here
