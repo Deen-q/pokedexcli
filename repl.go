@@ -28,7 +28,7 @@ type config struct {
 	nextLocationsURL *string
 	prevLocationsURL *string
 	pokeClient       *pokecache.Cache
-	pokedex          map[string]Pokemon
+	caughtPokemon    map[string]Pokemon
 }
 
 func startRepl(cfg *config) {

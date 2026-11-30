@@ -13,7 +13,23 @@ type Pokemon struct {
 	ID      int    `json:"id"`
 	Name    string `json:"name"`
 	BaseExp int    `json:"base_experience"`
+	Height  int    `json:"height"`
+	Weight  int    `json:"weight"`
+	Stats   []struct {
+		BaseStat int `json:"base_stat"`
+		Stat     struct {
+			Name string `json:"name"` // hp
+		} `json:"stat"`
+	} `json:"stats"`
+
+	Types []struct {
+		Type struct {
+			Name string // dragon
+		} `json:"type"`
+	} `json:"types"`
 }
+
+// nb for manually typing all of that out (above)!
 
 func commandCatch(cfg *config, params []string) error {
 	if len(params) < 1 {
@@ -61,7 +77,7 @@ func commandCatch(cfg *config, params []string) error {
 			fmt.Printf("%s escaped!\n", params[0])
 		} else {
 			fmt.Printf("%s was caught!\n", params[0])
-			cfg.pokedex[pokemon.Name] = pokemon
+			cfg.caughtPokemon[pokemon.Name] = pokemon
 		}
 	}
 	// probability := rand.Intn(100) + 1
@@ -70,7 +86,7 @@ func commandCatch(cfg *config, params []string) error {
 		fmt.Printf("%s escaped!\n", params[0])
 	} else {
 		fmt.Printf("%s was caught!\n", params[0])
-		cfg.pokedex[pokemon.Name] = pokemon
+		cfg.caughtPokemon[pokemon.Name] = pokemon
 	}
 
 	return nil

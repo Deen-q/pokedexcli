@@ -50,9 +50,14 @@ func main() {
 				description: "Attempts to catch a Pokemon",
 				callback:    commandCatch,
 			},
+			"inspect": {
+				name:        "inspect",
+				description: "Inspects a caught Pokemon",
+				callback:    commandInspect,
+			},
 		},
-		pokeClient: pokecache.NewCache(interval),
-		pokedex:    make(map[string]Pokemon), // must be defined to avoid a panic #mapsInGo
+		pokeClient:    pokecache.NewCache(interval),
+		caughtPokemon: make(map[string]Pokemon), // must be defined to avoid a panic #mapsInGo
 		// mutations for next/prevLocationsURL appear here
 	}
 	startRepl(&cfg)
